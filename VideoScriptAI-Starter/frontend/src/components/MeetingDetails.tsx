@@ -24,6 +24,7 @@ export default function MeetingDetails({ meeting, providers, onUpdated, onDelete
   const [regenerateProvider, setRegenerateProvider] = useState<SummaryProvider>(meeting.summaryProvider);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const isActive = activeStatuses.has(meeting.status);
 
   useEffect(() => {
@@ -33,6 +34,14 @@ export default function MeetingDetails({ meeting, providers, onUpdated, onDelete
   useEffect(() => {
     setRegenerateProvider(meeting.summaryProvider);
   }, [meeting.id, meeting.summaryProvider]);
+
+  useEffect(() => {
+    if (!copied)
+      return;
+
+    const timeout = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
 
   async function saveSummary() {
     setBusy(true);
@@ -107,6 +116,16 @@ export default function MeetingDetails({ meeting, providers, onUpdated, onDelete
     }
   }
 
+  async function copyTranscript() {
+    setError(null);
+    try {
+      await navigator.clipboard.writeText(meeting.fullText);
+      setCopied(true);
+    } catch (exception) {
+      setError(exception instanceof Error ? exception.message : "No se pudo copiar la transcripción.");
+    }
+  }
+
   return (
     <section className="panel details-panel">
       <div className="panel-header">
@@ -118,6 +137,19 @@ export default function MeetingDetails({ meeting, providers, onUpdated, onDelete
         </div>
         <span className={`badge status-${meeting.status.toLowerCase()}`}>{meeting.status}</span>
       </div>
+
+      {meeting.segments.length > 0 && (
+        <div className="export-row">
+          {["md", "txt", "json"].map(format => (
+            <button type="button" key={format} className="secondary" onClick={() => exportFile(format)}>
+              Descargar {format.toUpperCase()}
+            </button>
+          ))}
+          <button type="button" className="secondary" onClick={copyTranscript}>
+            {copied ? "Copiado" : "Copiar transcripción"}
+          </button>
+        </div>
+      )}
 
       <div className="progress-track large">
         <div className={`progress-fill ${isActive ? "active" : ""}`} style={{ width: `${meeting.progress}%` }} />
