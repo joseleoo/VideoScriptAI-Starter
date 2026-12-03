@@ -165,7 +165,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .boot-item.failed .boot-mark { border-color: #74334c; background: #3a1d2b; color: #ffb4c4; }
 .boot-item.failed .boot-state { color: #ffb4c4; }
 .boot-item.pending .boot-mark { animation: recording-pulse 1.2s ease-in-out infinite; }
-.tts-fields label, .tts-text-field { display: flex; flex-direction: column; gap: 8px; color: #aab3c5; font-size: 13px; }
+.tts-fields label, .tts-text-field, .tts-title-field { display: flex; flex-direction: column; gap: 8px; color: #aab3c5; font-size: 13px; }
 .tts-text-field { margin-top: 20px; }
 .tts-text-field textarea { min-height: 220px; }
 .tts-actions { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
@@ -179,6 +179,9 @@ textarea { resize: vertical; line-height: 1.5; }
 .tts-progress-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tts-progress-value { color: #c3b5ff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .audio-result { margin-top: 24px; border-top: 1px solid #273149; padding-top: 20px; }
+.audio-result-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.audio-result-header h3 { margin: 0; }
+.tts-title-field { margin-top: 14px; }
 .audio-result audio { width: 100%; margin: 16px 0 12px; }
 .button-link {
   display: inline-block; border-radius: 10px; padding: 9px 14px;

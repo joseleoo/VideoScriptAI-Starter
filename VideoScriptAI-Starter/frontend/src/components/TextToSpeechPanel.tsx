@@ -7,6 +7,26 @@ const providers: Array<{ id: TtsProvider; label: string }> = [
   { id: "Edge", label: "Edge TTS · en línea" }
 ];
 
+const TITLE_SUFFIX = " - Audio";
+
+function suggestTitle(text: string): string {
+  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (words.length === 0) return "";
+
+  const base = words.join(" ");
+  const clipped = base.length > 60 ? base.slice(0, 60).trimEnd() : base;
+  return `${clipped}${TITLE_SUFFIX}`;
+}
+
+function toDownloadName(title: string): string {
+  const cleaned = title
+    .replace(/[\\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const base = cleaned.length > 0 ? cleaned : "audio";
+  return /\.mp3$/i.test(base) ? base : `${base}.mp3`;
+}
+
 function isSpanish(voice: TtsVoice): boolean {
   return voice.locale.trim().toLowerCase().startsWith("es") ||
     voice.name.toLowerCase().includes("spanish") ||
@@ -33,7 +53,9 @@ export default function TextToSpeechPanel() {
   const [error, setError] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [audioName, setAudioName] = useState("");
+  const [suggestedTitle, setSuggestedTitle] = useState("");
+  const [customTitle, setCustomTitle] = useState<string | null>(null);
+  const title = customTitle ?? suggestedTitle;
 
   const estimatedSeconds = useMemo(
     () => Math.min(120, Math.max(3, Math.round(text.trim().length / 250))),
@@ -131,7 +153,8 @@ export default function TextToSpeechPanel() {
 
     try {
       const result = await synthesizeSpeech({ text: text.trim(), provider, voiceId });
-      setAudioName(result.fileName);
+      setSuggestedTitle(suggestTitle(text));
+      setCustomTitle(null);
       setAudioUrl(URL.createObjectURL(result.blob));
       setProgress(100);
     } catch (exception) {
@@ -242,9 +265,25 @@ export default function TextToSpeechPanel() {
 
       {audioUrl && (
         <div className="audio-result">
-          <h3>Resultado</h3>
+          <div className="audio-result-header">
+            <h3>Resultado</h3>
+            {customTitle !== null && (
+              <button type="button" className="secondary" onClick={() => setCustomTitle(null)}>
+                Usar título sugerido
+              </button>
+            )}
+          </div>
+          <label className="tts-title-field">
+            Título
+            <input
+              className="text-input"
+              placeholder="Título del audio"
+              value={title}
+              onChange={(event) => setCustomTitle(event.target.value)}
+            />
+          </label>
           <audio controls src={audioUrl} />
-          <a className="button-link" href={audioUrl} download={audioName}>Descargar MP3</a>
+          <a className="button-link" href={audioUrl} download={toDownloadName(title)}>Descargar MP3</a>
         </div>
       )}
     </section>
